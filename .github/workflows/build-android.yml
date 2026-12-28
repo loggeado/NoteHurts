@@ -40,6 +40,19 @@ jobs:
           restore-keys: |
             buildozer-global-v1-
 
+      - name: Pre-install Android SDK build-tools 34.0.0 and API 34
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: |
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_ROOT"
+          CMDLINE_BIN="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$CMDLINE_BIN" ]; then
+            yes | "$CMDLINE_BIN" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+            yes | "$CMDLINE_BIN" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+            ls -la "$SDK_ROOT/build-tools/34.0.0/aidl"
+          fi
+
       - name: Build NoteHurts APK
         env:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
