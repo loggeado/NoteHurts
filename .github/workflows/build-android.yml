@@ -36,9 +36,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-global-v1-${{ hashFiles('client_android/buildozer.spec') }}
+          key: buildozer-global-v2-${{ hashFiles('client_android/buildozer.spec') }}
           restore-keys: |
-            buildozer-global-v1-
+            buildozer-global-v2-
 
       - name: Pre-install Android SDK build-tools 34.0.0 and API 34
         env:
