@@ -1,0 +1,4 @@
+kivy==2.3.1
+# Para exportar APK en Linux x86_64 o CI (GitHub Actions):
+# buildozer
+# cython<3.1

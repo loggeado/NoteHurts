@@ -1,0 +1,18 @@
+# Reemplaza tu-dominio.ejemplo por tu dominio real para obtener HTTPS automático (Let's Encrypt)
+tu-dominio.ejemplo {
+    encode zstd gzip
+    reverse_proxy notehurts-server:8443 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    header {
+        -Server
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+    }
+    request_body {
+        max_size 6MB
+    }
+}

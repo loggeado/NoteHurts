@@ -1,0 +1,42 @@
+services:
+  notehurts-server:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: notehurts-server
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NOTEHURTS_TRUST_PROXY=1
+      - NOTEHURTS_DB_PATH=/data/notehurts.db
+    volumes:
+      - notehurts_data:/data
+    expose:
+      - "8443"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: notehurts-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - notehurts-server
+
+volumes:
+  notehurts_data:
+  caddy_data:
+  caddy_config:
