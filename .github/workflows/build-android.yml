@@ -13,31 +13,42 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Stage Android project sources
+      - name: Install system dependencies for Buildozer
         run: |
-          rm -rf client_android/.build_stage
-          mkdir -p client_android/.build_stage
-          cp client_android/main.py client_android/drawing_canvas.py client_android/buildozer.spec client_android/.build_stage/
-          cp -r shared client_core client_android/.build_stage/
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git zip unzip openjdk-17-jdk python3-pip autoconf libtool libtool-bin \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
+            cmake libffi-dev libssl-dev automake patch gcc g++ make curl ca-certificates
+          java -version
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Buildozer and Cython
+        run: |
+          python -m pip install --upgrade pip "setuptools<75" wheel packaging
+          pip install buildozer "cython==0.29.37"
 
       - name: Cache Buildozer Global Directory
         uses: actions/cache@v4
         with:
-          path: .buildozer_global
-          key: buildozer-global-${{ hashFiles('client_android/buildozer.spec') }}
+          path: ~/.buildozer
+          key: buildozer-global-v1-${{ hashFiles('client_android/buildozer.spec') }}
           restore-keys: |
-            buildozer-global-
+            buildozer-global-v1-
 
       - name: Build NoteHurts APK
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          workdir: client_android/.build_stage
-          command: buildozer android debug
-          buildozer_version: stable
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: |
+          chmod +x client_android/build_android.sh
+          ./client_android/build_android.sh
 
       - name: Upload NoteHurts APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NoteHurts-Android-APK
-          path: client_android/.build_stage/bin/*.apk
+          path: client_android/bin/*.apk
