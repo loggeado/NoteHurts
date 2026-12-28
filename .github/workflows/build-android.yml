@@ -46,11 +46,12 @@ jobs:
         run: |
           SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK_ROOT"
-          CMDLINE_BIN="$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [ -n "$CMDLINE_BIN" ]; then
-            yes | "$CMDLINE_BIN" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
-            yes | "$CMDLINE_BIN" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-            ls -la "$SDK_ROOT/build-tools/34.0.0/aidl"
+          CMDLINE_DIR="$(find /usr/local/lib/android/sdk/cmdline-tools -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$CMDLINE_DIR" ]; then
+            ln -sfn "$CMDLINE_DIR" "$SDK_ROOT/tools"
+            yes | "$SDK_ROOT/tools/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+            yes | "$SDK_ROOT/tools/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+            ls -la "$SDK_ROOT/tools/bin/sdkmanager" "$SDK_ROOT/build-tools/34.0.0/aidl"
           fi
 
       - name: Build NoteHurts APK
